@@ -1,272 +1,235 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>منيو السعادة - المذاق الأصلي</title>
+import React, { useState } from 'react';
+import { Search, ShoppingBag, Menu, Flame, UtensilsCrossed, Sandwich, IceCream, Zap } from 'lucide-react';
 
-  <!-- Preconnects for fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+const App = () => {
+    const [activeCategory, setActiveCategory] = useState('all');
+    const [searchTerm, setSearchTerm] = useState('');
 
-  <!-- Google Font -->
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CDN: config must come before the script -->
-  <script>
-    tailwind = { config: { theme: { extend: { fontFamily: { tajawal: ["Tajawal", "sans-serif"] } } } } };
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <meta name="description" content="منيو السعادة — المذاق الأصلي. كريب، ميكسات، برجر، وجبات وحلوى. خدمة سريعة ونكهات مصرية." />
-
-  <style>
-    /* small custom styles that are RTL-friendly and accessible */
-    body { font-family: 'Tajawal', sans-serif; background-color: #f8fafc; }
-    .category-card { transition: transform .18s ease; }
-    .category-card:active { transform: scale(.98); }
-    .menu-item:hover { background-color: #fffbeb; }
-    .price-tag { background: linear-gradient(135deg,#f59e0b,#d97706); }
-
-    /* hide scrollbar in a standards-compatible way but keep scrolling */
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-
-    /* visible focus for keyboard users */
-    .focus-ring:focus { outline: 3px solid rgba(245,158,11,.25); outline-offset: 2px; }
-
-    /* small utility for visually-hidden text (accessibility) */
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-  </style>
-</head>
-<body class="pb-20">
-
-  <!-- Header -->
-  <header class="bg-white shadow-md sticky top-0 z-50" role="banner">
-    <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
-      <h1 class="text-2xl font-black text-amber-600">🌯 منيو السعادة</h1>
-      <div class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm font-bold" aria-hidden="true">
-        المذاق الأصلي 🍔
-      </div>
-    </div>
-
-    <!-- Quick Nav -->
-    <nav class="px-4 py-2 border-t" aria-label="تنقل سريع للأقسام">
-      <ul class="flex overflow-x-auto whitespace-nowrap gap-2 no-scrollbar">
-        <li><a class="inline-block bg-amber-500 text-white px-4 py-1 rounded-lg text-sm focus-ring" href="#crepe">كريب</a></li>
-        <li><a class="inline-block bg-red-500 text-white px-4 py-1 rounded-lg text-sm focus-ring" href="#mixes">ميكسات الحريفة</a></li>
-        <li><a class="inline-block bg-orange-600 text-white px-4 py-1 rounded-lg text-sm focus-ring" href="#burger">برجر جامبو</a></li>
-        <li><a class="inline-block bg-blue-500 text-white px-4 py-1 rounded-lg text-sm focus-ring" href="#sandwiches">ساندوتشات</a></li>
-        <li><a class="inline-block bg-green-600 text-white px-4 py-1 rounded-lg text-sm focus-ring" href="#meals">وجبات</a></li>
-        <li><a class="inline-block bg-pink-500 text-white px-4 py-1 rounded-lg text-sm focus-ring" href="#sweet">ركن الحلو</a></li>
-      </ul>
-    </nav>
-  </header>
-
-  <main class="max-w-4xl mx-auto px-4 mt-6 space-y-8" role="main">
-
-    <!-- JSON-LD structured data (Menu + Restaurant snippet) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Restaurant",
-      "name": "منيو السعادة",
-      "servesCuisine": "مصرية",
-      "hasMenu": {
-        "@type": "Menu",
-        "name": "قائمة الطعام",
-        "hasMenuSection": [
-          {
-            "@type": "MenuSection",
-            "name": "ميكسات الحريفة",
-            "hasMenuItem": [
-              { "@type": "MenuItem", "name": "كريب موته", "description": "استربس + كوردن + صدور فراشة + شيش + مسحب + صوص شيدر ومايونيز", "offers": { "@type": "Offer", "priceCurrency": "EGP", "price": "200" } },
-              { "@type": "MenuItem", "name": "ثانوس", "offers": { "@type": "Offer", "priceCurrency": "EGP", "price": "130" } }
+    // Data Structure
+    const menuData = [
+        {
+            id: 'crepe',
+            title: 'كريب حادق',
+            icon: <UtensilsCrossed size={20} />,
+            items: [
+                { name: 'كريب استربس', price: 85, desc: '' },
+                { name: 'كريب سوبر كرانشي', price: 90, desc: '' },
+                { name: 'كريب زنجر سوبريم', price: 90, desc: '' },
+                { name: 'كريب صدور فراشة', price: 105, desc: '' },
+                { name: 'كريب مسحب', price: 120, desc: '' },
+                { name: 'كريب كوردن بلو', price: 80, desc: '' },
+                { name: 'كريب كرسبي', price: 50, desc: '' },
+                { name: 'كريب بانيه', price: 50, desc: '' },
+                { name: 'كريب هوت دوج', price: 70, desc: '' },
+                { name: 'كريب برجر فريش', price: 80, desc: '' },
+                { name: 'كريب كفته فريش', price: 85, desc: '' },
+                { name: 'كريب سجق', price: 80, desc: '' },
+                { name: 'كريب ميكس جبن', price: 50, desc: '' },
+                { name: 'كريب بطاطس', price: 35, desc: '' },
             ]
-          }
-        ]
-      }
-    }
-    </script>
+        },
+        {
+            id: 'mixes',
+            title: 'ميكسات ليفيك',
+            icon: <Flame size={20} />,
+            items: [
+                { name: 'كريب مقلبظ', price: 95, desc: '1 كوردن بلو + استربس + شاورما' },
+                { name: 'كريب موتة', price: 200, desc: '1 استربس + قطعة كوردن + صدور فراشة + شيش + مسحب + صوص شيدر ومايونيز' },
+                { name: 'كريب ولعتين', price: 100, desc: 'مسحب + استربس + مايونيز هوت صوص' },
+                { name: 'ميكس فراخ', price: 90, desc: 'بانيه + استربس + شاورما + تركي مدخن + صوص كاتشب مايونيز' },
+                { name: 'ميكس لحوم', price: 90, desc: 'سجق + كفته + برجر + بيف مدخن + صوص تكساس ومايونيز' },
+                { name: 'جبار', price: 100, desc: 'شيش + استربس + هوت دوج + بطاطس' },
+                { name: 'ثانوس', price: 130, desc: 'استربس + كوردن + شيش + 1 بطاطس' },
+                { name: 'وش المدفع', price: 100, desc: '1 هوت دوج + كفته + بانيه + استربس + وش جبنة' },
+                { name: 'لهاليبو', price: 100, desc: 'شيش تندوري + استربس' },
+            ]
+        },
+        {
+            id: 'jumbo',
+            title: 'برجر جامبو',
+            icon: <Menu size={20} />,
+            items: [
+                { name: 'برجر لحم', price: 120, desc: 'برجر + خضار + بيف مدخن + صوص تكساس' },
+                { name: 'برجر رينجو', price: 150, desc: 'برجر + حلقات بصل + صوابع موتزاريلا + خضار + صوص تكساس' },
+                { name: 'برجر دابل هيد شوت', price: 170, desc: 'برجر + تشيكن + تركي مدخن + صوابع موتزاريلا + خضار + تكساس + شيدر' },
+            ]
+        },
+        {
+            id: 'sandwich',
+            title: 'ساندوتشات',
+            icon: <Sandwich size={20} />,
+            items: [
+                { name: 'ساندوتش برجر', price: 40, desc: '' },
+                { name: 'ساندوتش هوت دوج', price: 40, desc: '' },
+                { name: 'ساندوتش استربس', price: 25, desc: '' },
+                { name: 'ساندوتش شيش', price: 35, desc: '' },
+                { name: 'ساندوتش بانيه', price: 20, desc: '' },
+                { name: 'ساندوتش كبده', price: 15, desc: '' },
+                { name: 'ساندوتش سجق', price: 15, desc: '' },
+                { name: 'ساندوتش كفته', price: 15, desc: '' },
+            ]
+        },
+        {
+            id: 'waffle',
+            title: 'وافل & حلو',
+            icon: <IceCream size={20} />,
+            items: [
+                { name: 'ساندوتش حلو اوريو', price: 35, desc: '' },
+                { name: 'واحد حلو', price: 50, desc: 'اوريو + لوتس + شوكليت + كراميل' },
+                { name: 'ساندوتش حلو لوتس', price: 35, desc: '' },
+                { name: 'وافل شوكلت', price: 30, desc: '' },
+                { name: 'وافل وايت شوكلت', price: 35, desc: '' },
+                { name: 'وافل ميكس شوكلت', price: 40, desc: '' },
+                { name: 'وافل اوريو', price: 50, desc: '' },
+                { name: 'وافل لورانا', price: 50, desc: '' },
+            ]
+        },
+        {
+            id: 'meals',
+            title: 'وجبات',
+            icon: <ShoppingBag size={20} />,
+            items: [
+                { name: 'وجبة استربس', price: 100, desc: 'استربس + بطاطس + كيزر + صوص شيدر' },
+                { name: 'وجبة صدور فراشة', price: 120, desc: 'صدور فراشة + بطاطس + كيزر + صوص شيدر' },
+                { name: 'وجبة مسحب', price: 125, desc: 'مسحب + بطاطس + كيزر + صوص شيدر' },
+            ]
+        },
+        {
+            id: 'addons',
+            title: 'اضافات',
+            icon: <Zap size={20} />,
+            items: [
+                { name: 'باكت فارم', price: 15, desc: '' },
+                { name: 'صوص شيدر', price: 15, desc: '' },
+                { name: 'صوص تكساس', price: 15, desc: '' },
+            ]
+        }
+    ];
 
-    <!-- 🔥 ميكسات الحريفة (المدمرة) -->
-    <section id="mixes" aria-labelledby="mixes-heading" class="section" role="region">
-      <h2 id="mixes-heading" class="text-xl font-bold mb-4 flex items-center gap-2 text-red-600"><span>🔥</span> ميكسات الحريفة (المدمرة)</h2>
+    const filteredData = menuData.map(category => {
+        const filteredItems = category.items.filter(item => 
+            item.name.includes(searchTerm) || 
+            (item.desc && item.desc.includes(searchTerm))
+        );
+        return { ...category, items: filteredItems };
+    }).filter(category => category.items.length > 0);
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <article class="bg-white p-4 rounded-2xl shadow-sm border-2 border-red-100 relative overflow-hidden category-card" aria-labelledby="muta-title">
-          <div class="absolute top-0 left-0 bg-red-600 text-white px-3 py-1 text-xs font-bold rounded-br-xl">الأكثر طلباً</div>
-          <h3 id="muta-title" class="font-black text-lg mt-2">كريب موته 💀</h3>
-          <p class="text-gray-500 text-sm mb-3"> (استربس + كوردن + صدور فراشة + شيش + مسحب + صوص شيدر ومايونيز)</p>
-          <div class="inline-block">
-            <data value="200" class="price-tag text-white px-4 py-1 rounded-full font-bold">200 ج.م</data>
-          </div>
-        </article>
+    const scrollToSection = (id) => {
+        setActiveCategory(id);
+        const element = document.getElementById(id);
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
 
-        <article class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-red-500" aria-labelledby="thanos-title">
-          <h3 id="thanos-title" class="font-bold">ثانوس 🥊</h3>
-          <p class="text-gray-500 text-xs mb-2">(استربس + كوردن + شيش + بطاطس)</p>
-          <div class="text-red-600 font-bold"><data value="130">130 ج.م</data></div>
-        </article>
+    return (
+        <div className="min-h-screen bg-slate-900 text-slate-100 font-sans pb-20" dir="rtl">
+            <style>{`
+                @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap');
+                body { font-family: 'Cairo', sans-serif; }
+                .hide-scrollbar::-webkit-scrollbar { display: none; }
+                .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+            `}</style>
 
-        <article class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-red-500" aria-labelledby="gabar-title">
-          <h3 id="gabar-title" class="font-bold">جبار 💪</h3>
-          <p class="text-gray-500 text-xs mb-2">(شيش + استربس + هوت دوج + بطاطس)</p>
-          <div class="text-red-600 font-bold"><data value="100">100 ج.م</data></div>
-        </article>
+            {/* Header */}
+            <header className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-sm border-b border-slate-700 shadow-lg">
+                <div className="container mx-auto px-4 py-4">
+                    <div className="flex justify-between items-center mb-4">
+                        <div>
+                            <h1 className="text-3xl font-black text-orange-500 tracking-tighter">LIVIK</h1>
+                            <p className="text-xs text-slate-400 font-bold tracking-widest">RESTAURANT</p>
+                        </div>
+                        <div className="bg-orange-500/10 p-2 rounded-full">
+                            <Flame className="text-orange-500 animate-pulse" />
+                        </div>
+                    </div>
 
-        <article class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-red-500" aria-labelledby="valaat-title">
-          <h3 id="valaat-title" class="font-bold">كريب ولعتين 🌶️</h3>
-          <p class="text-gray-500 text-xs mb-2">(مسحب + استربس + مايونيز + هوت صوص)</p>
-          <div class="text-red-600 font-bold"><data value="90">90 ج.م</data></div>
-        </article>
-      </div>
-    </section>
+                    {/* Search Bar */}
+                    <div className="relative">
+                        <Search className="absolute right-3 top-3 text-slate-400" size={18} />
+                        <input 
+                            type="text"
+                            placeholder="بتدور على ايه؟ (برجر، كريب...)"
+                            className="w-full bg-slate-800 text-white p-3 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 border border-slate-700 transition-all placeholder-slate-500 text-sm"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                </div>
 
-    <!-- 🍕 ركن الكريب -->
-    <section id="crepe" aria-labelledby="crepe-heading" role="region">
-      <h2 id="crepe-heading" class="text-xl font-bold mb-4 flex items-center gap-2 text-amber-600"><span>🍕</span> ركن الكريب (الأصلي)</h2>
+                {/* Categories Nav */}
+                <div className="flex overflow-x-auto hide-scrollbar px-4 pb-3 gap-3">
+                    {menuData.map((cat) => (
+                        <button
+                            key={cat.id}
+                            onClick={() => scrollToSection(cat.id)}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-full whitespace-nowrap text-sm font-bold transition-all
+                                ${activeCategory === cat.id 
+                                    ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20' 
+                                    : 'bg-slate-800 text-slate-300 border border-slate-700'}`}
+                        >
+                            {cat.icon}
+                            {cat.title}
+                        </button>
+                    ))}
+                </div>
+            </header>
 
-      <div class="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
-        <ul class="divide-y divide-gray-50">
-          <li class="flex justify-between items-center p-4 menu-item" role="listitem">
-            <div>
-              <span class="font-bold block">كريب صدور فراشة 🦋</span>
-              <span class="text-xs text-gray-400">ملكي - الطعم الأصلي</span>
-            </div>
-            <span class="font-bold text-amber-600"><data value="105">105 ج.م</data></span>
-          </li>
+            {/* Menu Content */}
+            <main className="container mx-auto px-4 pt-6 space-y-8">
+                {filteredData.length === 0 ? (
+                    <div className="text-center text-slate-500 py-20">
+                        <Search size={48} className="mx-auto mb-4 opacity-50" />
+                        <p>مفيش حاجة بالاسم ده يا بطل</p>
+                    </div>
+                ) : (
+                    filteredData.map((category) => (
+                        <section key={category.id} id={category.id} className="scroll-mt-40">
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="p-2 bg-orange-500/10 rounded-lg text-orange-500">
+                                    {category.icon}
+                                </div>
+                                <h2 className="text-xl font-bold text-white border-b-2 border-orange-500 pb-1">{category.title}</h2>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {category.items.map((item, index) => (
+                                    <div key={index} className="group bg-slate-800 rounded-2xl p-4 border border-slate-700/50 relative overflow-hidden transition-all hover:scale-[1.02] active:scale-[0.98]">
+                                        {/* Decorative background element */}
+                                        <div className="absolute -right-6 -top-6 w-20 h-20 bg-orange-500/5 rounded-full blur-xl group-hover:bg-orange-500/10 transition-all"></div>
+                                        
+                                        <div className="flex justify-between items-start gap-4 relative z-10">
+                                            <div className="flex-1">
+                                                <h3 className="text-lg font-bold text-slate-100 mb-1">{item.name}</h3>
+                                                {item.desc && (
+                                                    <p className="text-xs text-slate-400 leading-relaxed mb-2">{item.desc}</p>
+                                                )}
+                                            </div>
+                                            <div className="flex flex-col items-end">
+                                                <span className="text-orange-400 font-black text-lg">{item.price}</span>
+                                                <span className="text-[10px] text-slate-500 font-bold uppercase">جنية</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    ))
+                )}
+            </main>
 
-          <li class="flex justify-between items-center p-4 menu-item" role="listitem">
-            <span class="font-bold">كريب مسحب</span>
-            <span class="font-bold text-amber-600"><data value="105">105 ج.م</data></span>
-          </li>
-
-          <li class="flex justify-between items-center p-4 menu-item" role="listitem">
-            <span class="font-bold">كريب سوبر كرانشي</span>
-            <span class="font-bold text-amber-600"><data value="80">80 ج.م</data></span>
-          </li>
-
-          <li class="flex justify-between items-center p-4 menu-item">
-            <span class="font-bold">كريب زنجر سوبريم</span>
-            <span class="font-bold text-amber-600"><data value="80">80 ج.م</data></span>
-          </li>
-
-          <li class="flex justify-between items-center p-4 menu-item">
-            <span class="font-bold">كريب كوردن بلو</span>
-            <span class="font-bold text-amber-600"><data value="80">80 ج.م</data></span>
-          </li>
-
-          <li class="flex justify-between items-center p-4 menu-item">
-            <span class="font-bold">كريب استربس</span>
-            <span class="font-bold text-amber-600"><data value="70">70 ج.م</data></span>
-          </li>
-
-          <li class="flex justify-between items-center p-4 menu-item">
-            <span class="font-bold">كريب ميكس جبن</span>
-            <span class="font-bold text-amber-600"><data value="50">50 ج.م</data></span>
-          </li>
-
-          <li class="flex justify-between items-center p-4 menu-item bg-gray-50">
-            <span class="font-bold">كريب بطاطس 🍟</span>
-            <span class="font-bold text-amber-600"><data value="35">35 ج.م</data></span>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 🍔 قسم البرجر الجامبو -->
-    <section id="burger" aria-labelledby="burger-heading" role="region">
-      <h2 id="burger-heading" class="text-xl font-bold mb-4 flex items-center gap-2 text-orange-700"><span>🍔</span> قسم البرجر الجامبو</h2>
-
-      <div class="space-y-4">
-        <article class="bg-orange-50 p-5 rounded-2xl border border-orange-200">
-          <div class="flex justify-between items-start">
-            <div>
-              <h3 class="font-black text-lg text-orange-900">دابل هيد شوت 🎯</h3>
-              <p class="text-sm text-orange-700 opacity-80 mt-1">برجر + تشيكن + تركي مدخن + صوابع موزاريلا + صوص تكساس + شيدر</p>
-            </div>
-            <span class="bg-orange-600 text-white px-3 py-1 rounded-lg font-bold"><data value="170">170 ج.م</data></span>
-          </div>
-        </article>
-
-        <article class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
-          <div class="flex justify-between items-center">
-            <h3 class="font-bold">برجر رينجو 🧅</h3>
-            <span class="text-orange-600 font-bold"><data value="150">150 ج.م</data></span>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- 🍱 الوجبات -->
-    <section id="meals" aria-labelledby="meals-heading" role="region">
-      <h2 id="meals-heading" class="text-xl font-bold mb-4 flex items-center gap-2 text-green-700"><span>🍱</span> الوجبات (تقدم مع بطاطس + كيزر + صوص شيدر)</h2>
-
-      <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-        <li class="bg-green-50 p-4 rounded-xl border border-green-100">
-          <div class="text-xs text-green-600 font-bold mb-1">وجبة</div>
-          <div class="font-bold">مسحب</div>
-          <div class="text-green-700 font-black mt-2"><data value="120">120 ج.م</data></div>
-        </li>
-
-        <li class="bg-green-50 p-4 rounded-xl border border-green-100">
-          <div class="text-xs text-green-600 font-bold mb-1">وجبة</div>
-          <div class="font-bold">صدور فراشة</div>
-          <div class="text-green-700 font-black mt-2"><data value="110">110 ج.م</data></div>
-        </li>
-
-        <li class="bg-green-50 p-4 rounded-xl border border-green-100">
-          <div class="text-xs text-green-600 font-bold mb-1">وجبة</div>
-          <div class="font-bold">استربس</div>
-          <div class="text-green-700 font-black mt-2"><data value="100">100 ج.م</data></div>
-        </li>
-      </ul>
-    </section>
-
-    <!-- 🧇 ركن الحلو -->
-    <section id="sweet" aria-labelledby="sweet-heading" class="pb-8" role="region">
-      <h2 id="sweet-heading" class="text-xl font-bold mb-4 flex items-center gap-2 text-pink-600"><span>🧇</span> ركن الحلو (التحلية علينا)</h2>
-
-      <div class="bg-white rounded-2xl shadow-sm p-4 space-y-3">
-        <div class="flex justify-between items-center p-3 bg-pink-50 rounded-xl">
-          <div class="font-black text-pink-800">واحد حلو ميكس ✨</div>
-          <span class="font-bold"><data value="50">50 ج.م</data></span>
+            {/* Footer */}
+            <footer className="mt-12 bg-slate-950 py-8 border-t border-slate-800 text-center">
+                <h2 className="text-2xl font-black text-slate-700 mb-2">LIVIK</h2>
+                <p className="text-slate-500 text-sm mb-4">أقوى طعم في الزون</p>
+                <div className="flex justify-center gap-4 text-slate-600">
+                    <span>📞 01030354232</span>
+                    <span>🛵 تيك اواي</span>
+                    <span>🍽️ صالة</span>
+                </div>
+            </footer>
         </div>
+    );
+};
 
-        <div class="grid grid-cols-2 gap-2">
-          <div class="border rounded-xl p-3 flex justify-between items-center">
-            <span class="text-sm font-bold">وافل أوريو</span>
-            <span class="text-pink-600 font-bold"><data value="50">50</data></span>
-          </div>
-
-          <div class="border rounded-xl p-3 flex justify-between items-center">
-            <span class="text-sm font-bold">وافل ميكس</span>
-            <span class="text-pink-600 font-bold"><data value="40">40</data></span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Footer Action (mobile) -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t p-3 flex justify-around items-center shadow-lg lg:hidden" role="navigation" aria-label="أزرار سريعة">
-    <button class="flex flex-col items-center text-amber-600 focus-ring" aria-label="الرئيسية">
-      <span class="text-xl">🏠</span>
-      <span class="text-[10px]">الرئيسية</span>
-    </button>
-
-    <a href="tel:+200000000000" class="flex flex-col items-center text-gray-700 focus-ring" aria-label="اتصل بنا">
-      <span class="text-xl">📞</span>
-      <span class="text-[10px]">اتصل بنا</span>
-    </a>
-
-    <a href="#contact" class="flex flex-col items-center text-gray-700 focus-ring" aria-label="موقعنا">
-      <span class="text-xl">📍</span>
-      <span class="text-[10px]">موقعنا</span>
-    </a>
-  </nav>
-
-</body>
-</html>
+export default App;
